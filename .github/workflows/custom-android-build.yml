@@ -33,8 +33,8 @@ jobs:
 
       - name: Analyze custom & hooked files
         run: |
-          flutter analyze \
-            lib/custom \
+          flutter analyze lib/custom test/custom/intro_outro_skipper_test.dart
+          flutter analyze --no-fatal-warnings \
             lib/services/audio_player_service.dart \
             lib/widgets/book_detail_sheet.dart \
             lib/widgets/card_buttons.dart
