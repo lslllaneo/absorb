@@ -70,6 +70,64 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Google Maven Central mirror (avoid 429 rate limits)
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-mirror.gradle" <<'EOF'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+          def gcsCentral = "https://maven-central.storage-download.googleapis.com/maven2"
+
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories {
+                  maven {
+                      name = "GcsMavenCentralPluginMirror"
+                      setUrl(gcsCentral)
+                  }
+              }
+              settings.pluginManagement.repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository &&
+                      repo.url != null &&
+                      repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                      repo.setUrl(gcsCentral)
+                  }
+              }
+          }
+
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven {
+                          name = "GcsMavenCentralBuildscriptMirror"
+                          setUrl(gcsCentral)
+                      }
+                  }
+                  repositories.all { repo ->
+                      if (repo instanceof MavenArtifactRepository &&
+                          repo.url != null &&
+                          repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                          repo.setUrl(gcsCentral)
+                      }
+                  }
+              }
+              repositories {
+                  maven {
+                      name = "GcsMavenCentralMirror"
+                      setUrl(gcsCentral)
+                  }
+              }
+              repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository &&
+                      repo.url != null &&
+                      repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                      repo.setUrl(gcsCentral)
+                  }
+              }
+          }
+          EOF
+
       - name: Read Flutter version
         id: flutter_ver
         run: echo "version=$(tr -d '\r\n ' < .flutter-version)" >> "$GITHUB_OUTPUT"
