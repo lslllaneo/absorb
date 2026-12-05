@@ -245,3 +245,68 @@ jobs:
           path: build/app/outputs/apk/${{ matrix.flavor }}/release/*.apk
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read version
+        id: version
+        run: |
+          RAW=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | tr -d '\r')
+          echo "raw=$RAW" >> "$GITHUB_OUTPUT"
+          echo "safe=${RAW//+/-}" >> "$GITHUB_OUTPUT"
+          echo "tag=custom-v${RAW//+/-}" >> "$GITHUB_OUTPUT"
+
+      - name: Download built APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: absorb-*-apks
+          path: downloaded
+
+      - name: Prepare release assets
+        run: |
+          mkdir -p release-out
+          for flavor in github fdroid; do
+            dir="downloaded/absorb-${{ steps.version.outputs.safe }}-${flavor}-apks"
+            for apk in "$dir"/*.apk; do
+              base=$(basename "$apk")
+              # Insert flavor tag before ABI suffix so github and fdroid never collide
+              out="${base/absorb-/absorb-${flavor}-}"
+              cp "$apk" "release-out/$out"
+            done
+          done
+          ls -lh release-out/*.apk
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+          RAW: ${{ steps.version.outputs.raw }}
+          SHA: ${{ github.sha }}
+        run: |
+          TITLE="Absorb Custom v${RAW}"
+          NOTES=$(cat <<EOF
+          Custom build from \`${SHA:0:8}\` (based on Absorb \`v${RAW}\`) with per-book Skip Intro / Outro support.
+
+          ### Recommended APK
+          - **Most Android phones (GMS-free, recommended):** \`absorb-fdroid-...-arm64-v8a.apk\`
+          - **Need Chromecast / Wear OS:** \`absorb-github-...-arm64-v8a.apk\`
+          - **Unsure of CPU architecture:** pick the matching \`all-universal.apk\`
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+            gh release upload "$TAG" release-out/*.apk --clobber
+          else
+            gh release create "$TAG" release-out/*.apk \
+              --target "$SHA" \
+              --title "$TITLE" \
+              --notes "$NOTES"
+          fi
