@@ -43,6 +43,9 @@ import 'ebook_router.dart';
 import 'episode_detail_sheet.dart';
 import 'episode_list_sheet.dart';
 import 'equalizer_sheet.dart';
+// [CUSTOM-SKIP] START
+import '../custom/skip_intro_outro_dialog.dart';
+// [CUSTOM-SKIP] END
 import 'feature_hint.dart';
 import 'listening_session_card.dart';
 import 'notes_sheet.dart';
@@ -2459,6 +2462,11 @@ class CardActionDelegate {
           icon: Icons.note_rounded, label: l.notes, accent: accent,
           onTap: () { Navigator.pop(ctx); showNotes(context, accent); },
         );
+      // [CUSTOM-SKIP] START
+      case '_skip_intro_outro':
+        return MoreMenuItem(icon: Icons.fast_forward_rounded, label: SkipIntroOutroDialog.menuLabel(context), accent: accent,
+          onTap: () { Navigator.pop(ctx); SkipIntroOutroDialog.show(context, itemId: itemId, title: title, accent: accent); });
+      // [CUSTOM-SKIP] END
       case 'download':
         return ListenableBuilder(
           listenable: DownloadService(),
@@ -2562,6 +2570,9 @@ class CardActionDelegate {
         .skip(count)
         .where((id) => id != '_more' && (showChaptersAction || id != 'chapters'))
         .toList();
+    // [CUSTOM-SKIP] START
+    overflowIds.add('_skip_intro_outro');
+    // [CUSTOM-SKIP] END
     showAdaptiveActionMenu(
       context: context,
       desktopWidth: 520,

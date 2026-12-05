@@ -42,6 +42,9 @@ import '../utils/duration_format.dart';
 import '../l10n/app_localizations.dart';
 import '../main.dart' show rootNavigatorKey;
 import '../widgets/overlay_toast.dart' show showNavigatorOverlayToast;
+// [CUSTOM-SKIP] START
+import '../custom/intro_outro_skipper.dart';
+// [CUSTOM-SKIP] END
 export 'player_settings.dart';
 
 String playbackDownloadKey(String itemId, String? episodeId) =>
@@ -4039,6 +4042,9 @@ class AudioPlayerService extends ChangeNotifier {
     // _onPlaybackComplete(), killing the new playback before it starts.
     _syncSub?.cancel();
     _syncSub = null;
+    // [CUSTOM-SKIP] START
+    IntroOutroSkipper.instance.detach();
+    // [CUSTOM-SKIP] END
     _completionSub?.cancel();
     _completionSub = null;
     _nativeAutoAdvanceSub?.cancel();
@@ -6335,6 +6341,9 @@ class AudioPlayerService extends ChangeNotifier {
     _indexSub = null;
     _syncSub?.cancel();
     _syncSub = null;
+    // [CUSTOM-SKIP] START
+    IntroOutroSkipper.instance.detach();
+    // [CUSTOM-SKIP] END
     _completionSub?.cancel();
     _completionSub = null;
     _nativeAutoAdvanceSub?.cancel();
@@ -6646,6 +6655,9 @@ class AudioPlayerService extends ChangeNotifier {
 
   void _setupSync() {
     _syncSub?.cancel();
+    // [CUSTOM-SKIP] START
+    IntroOutroSkipper.instance.attach(this);
+    // [CUSTOM-SKIP] END
     _completionSub?.cancel();
     _nativeAutoAdvanceSub?.cancel();
     _bgSaveTimer?.cancel();
@@ -7300,6 +7312,9 @@ class AudioPlayerService extends ChangeNotifier {
     // Cancel subscriptions first so we don't process stale events.
     _syncSub?.cancel();
     _syncSub = null;
+    // [CUSTOM-SKIP] START
+    IntroOutroSkipper.instance.detach();
+    // [CUSTOM-SKIP] END
     _completionSub?.cancel();
     _completionSub = null;
     _nativeAutoAdvanceSub?.cancel();
@@ -8784,6 +8799,9 @@ class AudioPlayerService extends ChangeNotifier {
   void dispose() {
     _endAdvanceBuffering();
     _syncSub?.cancel();
+    // [CUSTOM-SKIP] START
+    IntroOutroSkipper.instance.detach();
+    // [CUSTOM-SKIP] END
     _bgSaveTimer?.cancel();
     _pauseStopTimer?.cancel();
     _stuckCheckTimer?.cancel();

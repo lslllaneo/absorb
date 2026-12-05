@@ -63,6 +63,9 @@ import '../screens/book_edit_screen.dart';
 import 'author_books_sheet.dart';
 import 'narrator_books_sheet.dart';
 import 'series_books_sheet.dart';
+// [CUSTOM-SKIP] START
+import '../custom/skip_intro_outro_dialog.dart';
+// [CUSTOM-SKIP] END
 import 'absorbing_shared.dart';
 import 'html_description.dart';
 import 'metadata_lookup_sheet.dart';
@@ -2114,6 +2117,12 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
           add(Icons.restart_alt_rounded, l.resetProgress,
             () => _resetProgress(context, auth, duration, listened: listened, read: read));
         }
+        // [CUSTOM-SKIP] START
+        if (!isEbookOnly) {
+          add(Icons.fast_forward_rounded, SkipIntroOutroDialog.menuLabel(context),
+            () => SkipIntroOutroDialog.show(context, itemId: widget.itemId, title: title, accent: _coverScheme?.primary ?? cs.primary));
+        }
+        // [CUSTOM-SKIP] END
         if (continueShelf != null && !lib.isOffline) {
           final reading = continueShelf == 'continue-reading';
           add(Icons.playlist_remove_rounded, reading ? l.removeFromContinueReading : l.removeFromContinueListening,
