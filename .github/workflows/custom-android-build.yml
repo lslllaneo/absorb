@@ -79,6 +79,11 @@ jobs:
           import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 
           def gcsCentral = "https://maven-central.storage-download.googleapis.com/maven2"
+          def isMavenCentral = { repo ->
+              if (!(repo instanceof MavenArtifactRepository) || repo.url == null) return false
+              def host = repo.url.host
+              return host == "repo.maven.apache.org" || host == "repo1.maven.org"
+          }
 
           beforeSettings { settings ->
               settings.pluginManagement.repositories {
@@ -86,18 +91,16 @@ jobs:
                       name = "GcsMavenCentralPluginMirror"
                       setUrl(gcsCentral)
                   }
+                  google()
+                  gradlePluginPortal()
               }
               settings.pluginManagement.repositories.all { repo ->
-                  if (repo instanceof MavenArtifactRepository &&
-                      repo.url != null &&
-                      repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                  if (isMavenCentral(repo)) {
                       repo.setUrl(gcsCentral)
                   }
               }
               settings.dependencyResolutionManagement.repositories.all { repo ->
-                  if (repo instanceof MavenArtifactRepository &&
-                      repo.url != null &&
-                      repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                  if (isMavenCentral(repo)) {
                       repo.setUrl(gcsCentral)
                   }
               }
@@ -106,17 +109,13 @@ jobs:
           allprojects {
               buildscript {
                   repositories.all { repo ->
-                      if (repo instanceof MavenArtifactRepository &&
-                          repo.url != null &&
-                          repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                      if (isMavenCentral(repo)) {
                           repo.setUrl(gcsCentral)
                       }
                   }
               }
               repositories.all { repo ->
-                  if (repo instanceof MavenArtifactRepository &&
-                      repo.url != null &&
-                      repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                  if (isMavenCentral(repo)) {
                       repo.setUrl(gcsCentral)
                   }
               }
