@@ -204,6 +204,21 @@ jobs:
           )
           text = re.sub(r"(?m)^  in_app_review:.*\n", "", text)
           pub.write_text(text, encoding="utf-8")
+
+          # MainActivity.kt references AudioService (supertype MediaBrowserServiceCompat).
+          # In github/playstore, play-services-cast-framework transitively puts
+          # androidx.media:media on :app's compile classpath; fdroid drops GMS and
+          # audio_service declares it as `implementation`, so expose it for fdroid.
+          gradle_file = Path("android/app/build.gradle.kts")
+          g = gradle_file.read_text(encoding="utf-8")
+          marker = 'implementation("androidx.documentfile:documentfile:1.0.1")'
+          if 'androidx.media:media:1.7.0' not in g and marker in g:
+              g = g.replace(
+                  marker,
+                  marker + '\n    add("fdroidImplementation", "androidx.media:media:1.7.0")',
+                  1,
+              )
+              gradle_file.write_text(g, encoding="utf-8")
           PY
           flutter pub get
 
