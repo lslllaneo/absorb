@@ -94,28 +94,23 @@ jobs:
                       repo.setUrl(gcsCentral)
                   }
               }
+              settings.dependencyResolutionManagement.repositories.all { repo ->
+                  if (repo instanceof MavenArtifactRepository &&
+                      repo.url != null &&
+                      repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
+                      repo.setUrl(gcsCentral)
+                  }
+              }
           }
 
           allprojects {
               buildscript {
-                  repositories {
-                      maven {
-                          name = "GcsMavenCentralBuildscriptMirror"
-                          setUrl(gcsCentral)
-                      }
-                  }
                   repositories.all { repo ->
                       if (repo instanceof MavenArtifactRepository &&
                           repo.url != null &&
                           repo.url.toString().startsWith("https://repo.maven.apache.org/maven2")) {
                           repo.setUrl(gcsCentral)
                       }
-                  }
-              }
-              repositories {
-                  maven {
-                      name = "GcsMavenCentralMirror"
-                      setUrl(gcsCentral)
                   }
               }
               repositories.all { repo ->
