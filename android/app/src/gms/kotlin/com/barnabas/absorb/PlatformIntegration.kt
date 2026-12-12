@@ -100,6 +100,13 @@ object PlatformIntegration {
                         }
                         result.success(true)
                     }
+                    "publishUpdate" -> {
+                        call.argument<String>("offer")?.let {
+                            WearPlayerBridge.publishUpdate(context.applicationContext, it)
+                        }
+                        result.success(true)
+                    }
+                    "watchApp" -> WearPlayerBridge.watchApp(context.applicationContext) { result.success(it) }
                     "publishBookmarks" -> {
                         val itemId = call.argument<String>("itemId")
                         val bookmarks = call.argument<String>("bookmarks")
@@ -143,6 +150,11 @@ object PlatformIntegration {
                             themeColor = (call.argument<Number>("themeColor") ?: 0).toLong(),
                             coverVersion = (call.argument<Number>("coverVersion") ?: 0).toLong(),
                             appIcon = call.argument<String>("appIcon"),
+                            deleteFinished = call.argument<Boolean>("deleteFinished") ?: false,
+                            sleepFadeOut = call.argument<Boolean>("sleepFadeOut") ?: true,
+                            sleepFadeSec = (call.argument<Number>("sleepFadeSec") ?: 30).toInt(),
+                            sleepChime = call.argument<Boolean>("sleepChime") ?: false,
+                            sleepChimeVolume = (call.argument<Number>("sleepChimeVolume") ?: 1.0).toDouble(),
                         )
                         result.success(true)
                     }

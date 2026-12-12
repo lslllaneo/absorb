@@ -6,7 +6,7 @@ import 'dart:math';
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
+import '../utils/memory_files.dart';
 
 import 'api_service.dart';
 import 'audio_file_duration.dart';
@@ -176,7 +176,7 @@ class NarrationService {
   }
 
   Future<File> _file(String itemId) async {
-    final base = await getApplicationSupportDirectory();
+    final base = await appSupportFolder();
     final dir = Directory('${base.path}/narration');
     if (!dir.existsSync()) dir.createSync(recursive: true);
     return File('${dir.path}/$itemId.v2.json');
@@ -529,6 +529,20 @@ class NarrationService {
       await out.writeAsBytes(stripNarrationFromEpub(await raw.readAsBytes()), flush: true);
     } finally {
       if (raw.existsSync()) await raw.delete();
+    }
+  }
+
+  /// The same text-only copy held in memory, for a browser to save.
+  Future<Uint8List> textOnlyCopyBytes(ApiService api, String itemId, Map<String, dynamic> ebookFile) async {
+    final ino = ebookFile['ino'] as String?;
+    if (ino == null) throw RemoteZipException('no ebook file');
+    final zip = api.isBookOrbit
+        ? await RemoteZip.open(Uri.parse(api.buildEbookUrl(itemId, ino)))
+        : await RemoteZip.open(Uri.parse(api.buildFileUrl(itemId, ino)), headers: api.mediaHeaders);
+    try {
+      return stripNarrationFromEpub(await zip.copyBytes((e) => !isNarrationEntry(e.name)));
+    } finally {
+      zip.close();
     }
   }
 
